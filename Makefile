@@ -4,6 +4,7 @@ SHELL := /bin/bash
 help:
 	@grep '^\.PHONY' Makefile | cut -d' ' -f2- | tr ' ' '\n'
 
+# usage: `source $(make env)`
 venv:
 	python3 -m venv .venv
 
@@ -11,9 +12,8 @@ build-docs:
 	source .venv/bin/activate && \
 	cd docs && make clean html
 
-deploy-docs:
+deploy-docs: build-docs
 	source .venv/bin/activate && \
-	make build-docs && \
 	ghp-import -n -p docs/build/html/
 
 format:
@@ -42,11 +42,7 @@ build:
 	source .venv/bin/activate && \
 	flit build
 
-release:
-	# usage: `make release version=0.0.0`
-	make test
-	@echo ""
-	make lint
-	@echo ""
+# usage: `make release version=0.0.0`
+release: test lint
 	source .venv/bin/activate && \
 	./release.sh "$(version)"
